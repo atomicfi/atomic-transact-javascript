@@ -51,6 +51,26 @@ describe('JavaScript SDK', () => {
     expect(pick(iframeElement, ['style', 'src', 'id'])).toMatchSnapshot()
   })
 
+  it('should pass the customer Uplink session to Transact', () => {
+    const customerUplinkSession = {
+      url: 'wss://relay.example/session/token',
+      credential: 'credential'
+    }
+
+    Atomic.transact({
+      config: {
+        publicToken: '6e93549e-3571-4f57-b0f7-77b7cb0b5e48',
+        tasks: [{ product: Product.VERIFY }],
+        customerUplinkSession
+      }
+    })
+
+    const encoded = iframeElement.src.split('/initialize/')[1].split('#')[0]
+    expect(JSON.parse(atob(encoded)).customerUplinkSession).toEqual(
+      customerUplinkSession
+    )
+  })
+
   it('should initialize inside of a container', () => {
     // TODO
   })
